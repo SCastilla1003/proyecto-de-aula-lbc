@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Liga de Béisbol de Cartagena</title>
+  <link rel="stylesheet" href="/css/prediccion.css">
+</head>
+<body>
+
+<header class="hero-compact" id="inicio">
+  <div class="hero-inner">
+    <img src="https://i.ibb.co/Bz7h7YK/Recurso-5-100.jpg" alt="Liga de Béisbol de Cartagena" class="hero-logo">
+    <div class="hero-text">
+      <h1 class="hero-title">Liga de Béisbol de Cartagena</h1>
+      <p class="hero-subtitle">Gestión oficial del béisbol en Cartagena</p>
+      <div class="hero-stats">
+        <span class="stat-capsule">
+          <strong class="stat-number">2025</strong> Temporada
+        </span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="main-nav">
+  <div class="nav-container">
+    <a href="/" class="nav-link">Volver</a>
+    <a href="/temporadas-jugadores" class="nav-link">Jugadores</a>
+    <a href="/listar-partidos" class="nav-link">Partidos</a>
+
+    <a href="/admin" class="nav-link login-btn" 
+       th:unless="${#authorization.expression('isAuthenticated()')}">
+      Iniciar Sesión
+    </a>
+
+    <div class="user-section" th:if="${#authorization.expression('isAuthenticated()')}">
+
+      <span class="welcome-msg"
+            th:if="${#authentication.principal instanceof T(org.springframework.security.oauth2.core.user.DefaultOAuth2User)}"
+            th:text="'Bienvenido, ' + ${#authentication.principal.attributes['name']} + '!'">
+      </span>
+
+      <span class="welcome-msg"
+            th:if="${#authentication.principal instanceof T(org.springframework.security.core.userdetails.User)}"
+            th:text="'Bienvenido, ' + ${#authentication.name} + '!'">
+      </span>
+
+      <a href="/admin" class="nav-link admin-panel-btn"
+         th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+        Panel Admin
+      </a>
+
+      <form th:action="@{/logout}" method="post" class="logout-form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <button type="submit" class="logout-btn">Cerrar sesión</button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<main class="contenido">
+
+	<h2 class="titulo-principal">Análisis y Predicción del Partido ⚾</h2>
+	<p class="subtitulo">
+	  Ingresa los datos del equipo para analizar sus probabilidades de victoria según su rendimiento reciente.
+	</p>
+
+  <form action="/prediccion/resultado" method="post">
+
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+    <label>Local o Visitante:</label>
+    <select name="localVisitante">
+      <option value="Local">Local</option>
+      <option value="Visitante">Visitante</option>
+    </select>
+
+	<label>Racha de victorias (ultimos 3 partidos):</label>
+	<input type="number" name="rachaUlt3" min="0" max="3" step="1" required>
+
+    <label>Promedio de carreras a favor:</label>
+    <input type="number" name="promFavor" min="0" step="0.01" required>
+
+    <label>Promedio de carreras en contra:</label>
+    <input type="number" name="promContra" min="0" step="0.01" required>
+
+    <label>Fuerza del rival:</label>
+    <select name="rivalFuerza">
+      <option value="Alta">Alta</option>
+      <option value="Media">Media</option>
+      <option value="Baja">Baja</option>
+    </select>
+
+    <button type="submit">Predecir</button>
+  </form>
+
+  <!-- RESULTADO (solo si existe predicción) -->
+  <div id="res" th:if="${prediccionClase != null}">
+
+	<h3 class="resultado-texto">
+	  Resultado de la predicción:
+	  <span th:text="${prediccionClase == 'Si' ? 'GANA ✅' : 'PIERDE ❌'}"></span>
+	</h3>
+	
+	<audio id="sonido-win" src="/sounds/win.mp3"></audio>
+	<audio id="sonido-lose" src="/sounds/lose.mp3"></audio>
+
+	<!-- Explicación generada por Spring AI (Claude) -->
+	<div id="explicacion" class="explicacion-box" th:if="${explicacionIA != null}">
+	  <h3>🤖 Análisis de Inteligencia Artificial:</h3>
+	  <p th:text="${explicacionIA}"></p>
+	</div>
+	
+	<h3>Barra de Confianza:</h3>
+
+    <div class="confianza-bar">
+      <div class="confianza-fill"
+           th:style="'width:' + ${#numbers.formatDecimal(confianza, 0, 2)} + '%'"
+           th:classappend="${confianza > 70} ? ' high' : (${confianza > 40} ? ' medium' : ' low')">
+        <span th:text="${#numbers.formatDecimal(confianza, 0, 2)} + '%'">0%</span>
+      </div>
+    </div>
+
+    <h3>Datos enviados:</h3>
+    <ul>
+      <li>Local o Visitante <span th:text="${localVisitante}"></span></li>
+      <li>Racha últimos 3 <span th:text="${rachaUlt3}"></span></li>
+      <li>Promedio a favor <span th:text="${promFavor}"></span></li>
+      <li>Promedio en contra <span th:text="${promContra}"></span></li>
+      <li>Fuerza del rival <span th:text="${rivalFuerza}"></span></li>
+    </ul>
+
+  </div>
+
+  <div th:if="${error}">
+    <h3 style="color:red" th:text="${error}"></h3>
+  </div>
+
+</main>
+
+<footer>
+  <p>&copy; 2025 Liga de Béisbol de Cartagena</p>
+</footer>
+
+<script th:inline="javascript">
+  // Reproducir sonido según resultado
+  const resultado = /*[[${prediccionClase}]]*/ null;
+  if (resultado === "Si") {
+    document.getElementById("sonido-win")?.play();
+  } else if (resultado === "No") {
+    document.getElementById("sonido-lose")?.play();
+  }
+</script>
+
+
+
+
+
+
+
+  <!-- ChatBot BeisBot -->
+  <div th:replace="~{fragments/chatbot :: chatbot}"></div>
+</body>
+</html>

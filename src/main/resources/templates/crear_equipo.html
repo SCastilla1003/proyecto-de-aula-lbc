@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es" xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crear Equipo - LBC</title>
+  <link rel="stylesheet" th:href="@{/css/crear-equipo.css}">
+</head>
+<body>
+
+	<!-- HERO COMPACTO (igual que el index) -->
+	<header class="hero-compact">
+	  <div class="hero-inner">
+	    <img src="https://i.ibb.co/Bz7h7YK/Recurso-5-100.jpg" alt="LBC" class="hero-logo">
+	    <div class="hero-text">
+	      <h1 class="hero-title">Liga de Béisbol de Cartagena</h1>
+	      <p class="hero-subtitle">Agregar Equipo a la Temporada</p>
+	    </div>
+	  </div>
+	</header>
+
+<!-- VOLVER -->
+<nav class="simple-nav">
+  <div class="nav-container">
+    <a href="/admin/listar-equipos" class="nav-link btn-back">Volver</a>
+  </div>
+</nav>
+
+<main class="form-content">
+  <div class="form-card">
+    <h2 class="form-title">Formulario de Registro de Equipo</h2>
+
+    <!-- 🟢 IMPORTANTE: enctype agregado para subir imágenes -->
+    <form th:action="@{/admin/crear-equipo/{idTemporada}(idTemporada=${idTemporada})}"
+          th:object="${equipo}" method="post" 
+          enctype="multipart/form-data" 
+          class="equipo-form">
+
+      <div class="form-group">
+        <label>Nombre del Equipo:</label>
+        <input type="text" th:field="*{nombre}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Ciudad:</label>
+        <input type="text" th:field="*{ciudad}" required />
+      </div>
+
+      <div class="form-group">
+        <label>Partidos Ganados:</label>
+        <input type="number" th:field="*{partidosGanados}" value="0" min="0" required />
+      </div>
+
+      <div class="form-group">
+        <label>Partidos Perdidos:</label>
+        <input type="number" th:field="*{partidosPerdidos}" value="0" min="0" required />
+      </div>
+
+      <!-- 🟢 CAMPO PARA SUBIR IMAGEN -->
+      <div class="form-group">
+        <label>Logo del Equipo:</label>
+        <input type="file" name="imagen" accept="image/*" required />
+      </div>
+
+      <button type="submit" class="btn-primary">Guardar Equipo</button>
+    </form>
+  </div>
+</main>
+
+<footer class="page-footer">
+  <p>&copy; 2025 Liga de Béisbol de Cartagena</p>
+</footer>
+
+
+  <!-- ChatBot BeisBot -->
+  <div th:replace="~{fragments/chatbot :: chatbot}"></div>
+</body>
+</html>

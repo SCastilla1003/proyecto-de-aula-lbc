@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+<body>
+
+<div th:fragment="chatbot" sec:authorize="isAuthenticated()">
+
+  <link rel="stylesheet" href="/css/chatbot.css">
+
+  <button id="chatbot-toggle" aria-label="Abrir chat" title="BeisBot - Asistente de la Liga">
+    <span id="chatbot-icon-open">&#9918;</span>
+    <span id="chatbot-icon-close" style="display:none">&#10005;</span>
+    <span id="chatbot-badge" style="display:none">1</span>
+  </button>
+
+  <div id="chatbot-window" aria-live="polite">
+
+    <div id="chatbot-header">
+      <div id="chatbot-header-info">
+        <span id="chatbot-avatar">&#9918;</span>
+        <div>
+          <strong>BeisBot</strong>
+          <small>Asistente de la Liga LBC</small>
+        </div>
+      </div>
+      <div id="chatbot-header-actions">
+        <button id="chatbot-clear" title="Limpiar conversacion">&#128465;</button>
+        <button id="chatbot-close" title="Cerrar">&#10005;</button>
+      </div>
+    </div>
+
+    <div id="chatbot-messages">
+      <div class="chat-msg bot">
+        <div class="chat-bubble" sec:authorize="!hasRole('ADMIN')">
+          Hola! Soy <strong>BeisBot</strong>, asistente de la Liga de Beisbol de Cartagena.
+          Puedo ayudarte con equipos, partidos, temporadas y prediccion.
+        </div>
+        <div class="chat-bubble" sec:authorize="hasRole('ADMIN')">
+          Hola, administrador! Soy <strong>BeisBot</strong>. Puedo hacer CRUD en MongoDB:
+          temporadas, equipos, bateadores, lanzadores, partidos y estadios. Pideme crear,
+          listar, editar o eliminar con el año (ej. 2026).
+        </div>
+        <span class="chat-time">Ahora</span>
+      </div>
+    </div>
+
+    <div id="chatbot-suggestions">
+      <button class="suggestion-btn" data-msg="Como funciona la prediccion de partidos?">Prediccion</button>
+      <button class="suggestion-btn" data-msg="Cuales son las reglas basicas del beisbol?">Reglas</button>
+      <button class="suggestion-btn" data-msg="Que estadisticas manejan los jugadores?">Estadisticas</button>
+      <button class="suggestion-btn" sec:authorize="hasRole('ADMIN')" data-msg="Lista los equipos de la temporada 2026">Equipos</button>
+      <button class="suggestion-btn" sec:authorize="hasRole('ADMIN')" data-msg="Crea el equipo Tigres en la temporada 2026">Crear equipo</button>
+      <button class="suggestion-btn" sec:authorize="hasRole('ADMIN')" data-msg="Crea bateador Juan Pérez en equipo Tigres temporada 2026 edad 25">Crear bateador</button>
+      <button class="suggestion-btn" sec:authorize="hasRole('ADMIN')" data-msg="Crea partido Tigres vs Caimanes temporada 2026 marcador 5-3">Crear partido</button>
+      <button class="suggestion-btn" sec:authorize="hasRole('ADMIN')" data-msg="Crea estadio Tomado temporada 2026 ubicación Cartagena">Crear estadio</button>
+      <button class="suggestion-btn" sec:authorize="hasRole('ADMIN')" data-msg="Lista partidos temporada 2026">Ver partidos</button>
+      <button class="suggestion-btn" sec:authorize="hasRole('ADMIN')" data-msg="Elimina Prueba3 de la temporada 2026">Borrar equipo</button>
+    </div>
+
+    <div id="chatbot-input-area">
+      <textarea id="chatbot-input" placeholder="Escribe tu pregunta..." rows="1" maxlength="500"></textarea>
+      <button id="chatbot-send" title="Enviar" disabled>
+        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+
+  </div>
+
+  <input type="hidden" id="csrf-token" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+  <input type="hidden" id="csrf-header" th:value="${_csrf.headerName}"/>
+
+  <script src="/js/chatbot.js"></script>
+
+</div>
+</body>
+</html>
